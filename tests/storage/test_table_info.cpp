@@ -19,6 +19,7 @@
  */
 
 #include <stdio.h>
+#include <string.h>
 #include <locale.h>
 #include "pinyin_internal.h"
 
@@ -95,6 +96,19 @@ int main(int argc, char * argv[]) {
 
     retval = user_table_info.is_conform(&system_table_info);
     assert(retval);
+
+    /* a damaged database format name is a mismatch, not an abort. */
+    gchar * contents = NULL;
+    check_result(g_file_get_contents("/tmp/user.conf", &contents, NULL, NULL));
+    gchar * format = strstr(contents, "database format:");
+    assert(NULL != format);
+    format[strlen("database format:")] = '?';
+    check_result(g_file_set_contents("/tmp/user.conf", contents, -1, NULL));
+    g_free(contents);
+
+    check_result(user_table_info.load("/tmp/user.conf"));
+    retval = user_table_info.is_conform(&system_table_info);
+    assert(!retval);
 
     return 0;
 }
