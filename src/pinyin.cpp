@@ -3682,8 +3682,10 @@ bool pinyin_remember_user_input(pinyin_instance_t * instance,
     glong phrase_length = 0;
     ucs4_t * ucs4_phrase = g_utf8_to_ucs4(phrase, -1, NULL, &phrase_length, NULL);
 
-    if (0 == phrase_length || phrase_length >= MAX_PHRASE_LENGTH)
+    if (0 == phrase_length || phrase_length >= MAX_PHRASE_LENGTH) {
+        g_free(ucs4_phrase);
         return false;
+    }
 
     const size_t start = 0;
 
@@ -3699,8 +3701,11 @@ bool pinyin_remember_user_input(pinyin_instance_t * instance,
         return false;
     }
 
-    if (cached_tokens->len != phrase_length)
+    if (cached_tokens->len != phrase_length) {
+        g_array_free(cached_tokens, TRUE);
+        g_free(ucs4_phrase);
         return false;
+    }
 
     ChewingKeyVector cached_keys = g_array_new(TRUE, TRUE, sizeof(ChewingKey));
 
