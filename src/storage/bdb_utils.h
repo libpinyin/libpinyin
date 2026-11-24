@@ -23,8 +23,30 @@
 
 #include <assert.h>
 #include <db.h>
+#include <errno.h>
+#include <unistd.h>
+#include <glib.h>
 
 namespace pinyin{
+
+/* Berkeley DB creates a new database under "__db.<name>" beside it and
+   waits while that file exists, so one left by a killed process blocks
+   the open forever. */
+inline bool remove_stale_bdb_temp(const char * filename) {
+    gchar * dir = g_path_get_dirname(filename);
+    gchar * base = g_path_get_basename(filename);
+    gchar * name = g_strconcat("__db.", base, NULL);
+    gchar * path = g_build_filename(dir, name, NULL);
+
+    int ret = unlink(path);
+    bool removed = 0 == ret || ENOENT == errno;
+
+    g_free(path);
+    g_free(name);
+    g_free(base);
+    g_free(dir);
+    return removed;
+}
 
 inline u_int32_t attach_options(guint32 flags) {
     u_int32_t db_flags = 0;
