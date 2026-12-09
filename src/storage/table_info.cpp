@@ -129,7 +129,9 @@ static TABLE_DATABASE_FORMAT_TYPE to_table_database_format_type(const char * str
     if (0 == strcmp("Tkrzw", str))
         return TKRZW_FORMAT;
 
-    abort();
+    /* user.conf may be damaged; UserTableInfo::is_conform() then reports
+       a mismatch. */
+    return UNKNOWN_FORMAT;
 }
 
 static TABLE_TARGET to_table_target(const char * str) {
@@ -350,7 +352,7 @@ bool UserTableInfo::load(const char * filename) {
     TABLE_DATABASE_FORMAT_TYPE format = UNKNOWN_FORMAT;
     char str[256];
     num = fscanf(input, "database format:%255s\n", str);
-    if (EOF != num)
+    if (1 == num)
         format = to_table_database_format_type (str);
 
     int counter = 0;
