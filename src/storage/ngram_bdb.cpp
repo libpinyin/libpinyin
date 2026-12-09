@@ -85,6 +85,9 @@ bool Bigram::save_db(const char * dbfile){
     if ( ret != 0 && errno != ENOENT)
         return false;
 
+    if (!remove_stale_bdb_temp(dbfile))
+        return false;
+
     ret = db_create(&tmp_db, NULL, 0);
     assert(0 == ret);
 
