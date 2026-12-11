@@ -10,7 +10,6 @@ set(
 set(
     LIBSTORAGE_SOURCES
     phrase_index.cpp
-    phrase_large_table2.cpp
     phrase_large_table3.cpp
     ngram.cpp
     tag_utility.cpp
@@ -18,7 +17,6 @@ set(
     pinyin_parser2.cpp
     zhuyin_parser2.cpp
     phonetic_key_matrix.cpp
-    chewing_large_table.cpp
     chewing_large_table2.cpp
     table_info.cpp
     punct_table.cpp
