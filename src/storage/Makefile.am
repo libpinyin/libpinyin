@@ -33,7 +33,6 @@ noinst_HEADERS = chewing_enum.h \
 			  phonetic_key_matrix.h \
 			  phrase_index.h \
 			  phrase_index_logger.h \
-			  phrase_large_table2.h \
 			  phrase_large_table3.h \
 			  phrase_large_table3_bdb.h \
 			  phrase_large_table3_kyotodb.h \
@@ -54,14 +53,11 @@ noinst_HEADERS = chewing_enum.h \
 			  zhuyin_table.h \
 			  pinyin_phrase2.h \
 			  pinyin_phrase3.h \
-			  chewing_large_table.h \
 			  chewing_large_table2.h \
 			  chewing_large_table2_bdb.h \
 			  chewing_large_table2_kyotodb.h \
 			  chewing_large_table2_tkrzwdb.h \
-			  facade_chewing_table.h \
 			  facade_chewing_table2.h \
-			  facade_phrase_table2.h \
 			  facade_phrase_table3.h \
 			  table_text_parser.h \
 			  table_info.h \
@@ -77,7 +73,6 @@ noinst_HEADERS = chewing_enum.h \
 noinst_LIBRARIES = libstorage.a
 
 libstorage_a_SOURCES = phrase_index.cpp \
-			   phrase_large_table2.cpp \
 			   phrase_large_table3.cpp \
 			   ngram.cpp \
 			   tag_utility.cpp \
@@ -85,7 +80,6 @@ libstorage_a_SOURCES = phrase_index.cpp \
 			   pinyin_parser2.cpp \
 			   zhuyin_parser2.cpp \
 			   phonetic_key_matrix.cpp \
-			   chewing_large_table.cpp \
 			   chewing_large_table2.cpp \
 			   table_info.cpp \
 			   punct_table.cpp

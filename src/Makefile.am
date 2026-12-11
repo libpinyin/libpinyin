@@ -41,7 +41,6 @@ endif
 
 pinyin_SOURCES = \
                storage/phrase_index.cpp \
-               storage/phrase_large_table2.cpp \
                storage/phrase_large_table3.cpp \
                storage/ngram.cpp \
                storage/tag_utility.cpp \
@@ -49,11 +48,9 @@ pinyin_SOURCES = \
                storage/pinyin_parser2.cpp \
                storage/zhuyin_parser2.cpp \
                storage/phonetic_key_matrix.cpp \
-               storage/chewing_large_table.cpp \
                storage/chewing_large_table2.cpp \
                storage/table_info.cpp \
                storage/punct_table.cpp \
-               lookup/pinyin_lookup2.cpp \
                lookup/phrase_lookup.cpp \
                lookup/lookup.cpp \
                lookup/phonetic_lookup.cpp \
