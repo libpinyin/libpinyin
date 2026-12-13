@@ -550,8 +550,12 @@ static bool _add_phrase(pinyin_context_t * context,
         }
 
         if (PHRASE_INDEX_LIBRARY_INDEX(candidate) == index) {
-            /* only one phrase string per sub phrase index. */
-            assert(PHRASE_INDEX_LIBRARY_INDEX(token) != index);
+            /* only one phrase string per sub phrase index;
+               a second token means the tables are out of step. */
+            if (PHRASE_INDEX_LIBRARY_INDEX(token) == index) {
+                g_array_free(tokenarray, TRUE);
+                return false;
+            }
             token = candidate;
             continue;
         }
@@ -564,12 +568,16 @@ static bool _add_phrase(pinyin_context_t * context,
         PHRASE_INDEX_LIBRARY_INDEX(token) == index) {
         /* if so, remove the phrase, add the pinyin for the phrase item,
            then add it back;*/
-        phrase_index->get_phrase_item(token, item);
-        assert(phrase_length == item.get_phrase_length());
+        /* The phrase table can point at a token whose phrase item is
+           missing or holds another phrase. */
+        if (ERROR_OK != phrase_index->get_phrase_item(token, item))
+            return false;
+        if (phrase_length != item.get_phrase_length())
+            return false;
         ucs4_t tmp_phrase[MAX_PHRASE_LENGTH];
         item.get_phrase_string(tmp_phrase);
-        assert(0 == memcmp
-               (phrase, tmp_phrase, sizeof(ucs4_t) * phrase_length));
+        if (0 != memcmp(phrase, tmp_phrase, sizeof(ucs4_t) * phrase_length))
+            return false;
 
         PhraseItem * removed_item = NULL;
         retval = phrase_index->remove_phrase_item(token, removed_item);
