@@ -34,14 +34,13 @@ bool fill_matrix(PhoneticKeyMatrix * matrix,
     matrix->clear_all();
 
     assert(keys->len == key_rests->len);
-    if (0 == keys->len)
+    /* Input of only "'" parses to no keys, yet its columns need zero keys
+       like any other "'". */
+    if (0 == keys->len && 0 == parsed_len)
         return false;
 
     const ChewingKey * key = NULL;
     const ChewingKeyRest * key_rest = NULL;
-
-    /* last key rest. */
-    key_rest = &g_array_index(key_rests, ChewingKeyRest, key_rests->len - 1);
 
     /* one extra slot for the last key. */
     size_t length = parsed_len + 1;
@@ -65,7 +64,14 @@ bool fill_matrix(PhoneticKeyMatrix * matrix,
     /* append the last key to key_rests. */
     g_array_append_val(key_rests, zero_key_rest);
 
-    /* fill zero keys for "'". */
+    /* fill zero keys for "'", including those before the first key;
+       with no keys, index 0 is the last key appended above. */
+    key_rest = &g_array_index(key_rests, ChewingKeyRest, 0);
+    for (size_t fill = 0; fill < key_rest->m_raw_begin; ++fill) {
+        zero_key_rest.m_raw_begin = fill;
+        zero_key_rest.m_raw_end = fill + 1;
+        matrix->append(fill, zero_key, zero_key_rest);
+    }
     ChewingKeyRest * next_key_rest = NULL;
     for (i = 0; i < key_rests->len - 1; ++i) {
         key_rest = &g_array_index(key_rests, ChewingKeyRest, i);

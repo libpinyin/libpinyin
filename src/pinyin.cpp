@@ -2994,7 +2994,8 @@ static size_t _compute_zero_start(PhoneticKeyMatrix & matrix, size_t offset) {
     const ChewingKey zero_key;
 
     ssize_t index = offset - 1;
-    for (; index > 0; --index) {
+    /* Column 0 holds a zero key when the input starts with "'". */
+    for (; index >= 0; --index) {
         const size_t size = matrix.get_column_size(index);
 
         if (1 != size)
