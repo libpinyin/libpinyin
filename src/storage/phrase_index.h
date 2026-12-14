@@ -437,7 +437,8 @@ public:
  */
 class FacadePhraseIndex{
 private:
-    guint32 m_total_freq;
+    /* Sum of the 32-bit totals of all loaded sub-indexes. */
+    guint64 m_total_freq;
     SubPhraseIndex * m_sub_phrase_indices[PHRASE_INDEX_LIBRARY_COUNT];
 public:
     /**
@@ -612,7 +613,7 @@ public:
      * Note: maybe call it "Zero-gram".
      *
      */
-    guint32 get_phrase_index_total_freq(){
+    guint64 get_phrase_index_total_freq(){
         return m_total_freq;
     }
 
@@ -630,8 +631,10 @@ public:
         SubPhraseIndex * sub_phrase = m_sub_phrase_indices[index];
         if ( !sub_phrase )
             return ERROR_NO_SUB_PHRASE_INDEX;
-        m_total_freq += delta;
-        return sub_phrase->add_unigram_frequency(token, delta);
+        int result = sub_phrase->add_unigram_frequency(token, delta);
+        if (result == ERROR_OK)
+            m_total_freq += delta;
+        return result;
     }
 
     /**
