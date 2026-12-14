@@ -1810,13 +1810,13 @@ static void _compute_frequency_of_items(pinyin_context_t * context,
             (items, lookup_candidate_t, i);
         phrase_token_t & token = item->m_token;
 
-        gfloat bigram_poss = 0; guint32 total_freq = 0;
+        gfloat bigram_poss = 0;
 
         gfloat lambda = context->m_system_table_info.get_lambda();
 
         /* handle prefix candidates. */
         if (PREDICTED_PREFIX_CANDIDATE == item->m_candidate_type) {
-            total_freq = context->m_phrase_index->
+            guint64 total_freq = context->m_phrase_index->
                 get_phrase_index_total_freq();
 
             context->m_phrase_index->get_phrase_item
@@ -1832,7 +1832,7 @@ static void _compute_frequency_of_items(pinyin_context_t * context,
 
         /* handle addon candidates. */
         if (ADDON_CANDIDATE == item->m_candidate_type) {
-            total_freq = context->m_addon_phrase_index->
+            guint64 total_freq = context->m_addon_phrase_index->
                 get_phrase_index_total_freq();
 
             /* assume the unigram of every addon phrases is 1. */
@@ -1849,7 +1849,7 @@ static void _compute_frequency_of_items(pinyin_context_t * context,
 
         if (options & DYNAMIC_ADJUST) {
             if (null_token != prev_token) {
-                guint32 bigram_freq = 0;
+                guint32 bigram_freq = 0, total_freq = 0;
                 merged_gram->get_total_freq(total_freq);
                 merged_gram->get_freq(token, bigram_freq);
                 if (0 != total_freq)
@@ -1860,7 +1860,7 @@ static void _compute_frequency_of_items(pinyin_context_t * context,
         /* compute the m_freq. */
         FacadePhraseIndex * & phrase_index = context->m_phrase_index;
         phrase_index->get_phrase_item(token, cached_item);
-        total_freq = phrase_index->get_phrase_index_total_freq();
+        guint64 total_freq = phrase_index->get_phrase_index_total_freq();
         assert (0 < total_freq);
 
         /* Note: possibility value <= 1.0. */
@@ -1920,7 +1920,7 @@ static bool _prepend_longer_candidates(pinyin_instance_t * instance,
 
     /* compute the unigram frequency. */
     gfloat lambda = context->m_system_table_info.get_lambda();
-    guint32 total_freq = phrase_index->get_phrase_index_total_freq();
+    guint64 total_freq = phrase_index->get_phrase_index_total_freq();
     guint32 freq = ((1 - lambda) *
                     longer_item.get_unigram_frequency() /
                     (gfloat) total_freq) * 256 * 256 * 256;
